@@ -13,3 +13,6 @@ BOX_DEFAULT_COLOR = '#4CB5D6'
 BOX_SIZE = (292,207)
 TEXTBOX_SIZE = (292,50)
 
+GRAPH_PATH = "assets/GraphPaper.png"
+OVERLAY_PATH = "assets/Overlay.png"
+
