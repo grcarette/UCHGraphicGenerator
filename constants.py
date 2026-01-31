@@ -12,7 +12,9 @@ ORIGINS = [
 BOX_DEFAULT_COLOR = '#4CB5D6'
 BOX_SIZE = (292,207)
 TEXTBOX_SIZE = (292,50)
+TEXTBOX_OFFSET = 0
 
-GRAPH_PATH = "assets/GraphPaper.png"
-OVERLAY_PATH = "assets/Overlay.png"
+GRAPH_PATH = "Assets/GraphPaper.png"
+OVERLAY_PATH = "Assets/Overlay.png"
+FONT_PATH = "Assets/Fonts/KGBlankSpaceSolid.ttf"
 

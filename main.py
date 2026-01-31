@@ -78,8 +78,10 @@ class GraphicGenerator:
                     continue
 
                 box_x, box_y = ORIGINS[i]
-                
                 box_w, box_h = BOX_SIZE
+
+                character_image.thumbnail((box_w, box_h), Image.Resampling.LANCZOS)
+                
                 char_w, char_h = character_image.size
 
                 offset_x = (box_w - char_w) // 2
@@ -87,7 +89,47 @@ class GraphicGenerator:
 
                 image.paste(character_image, (box_x + offset_x, box_y + offset_y), character_image)
 
+                image = self.add_player_text(image, player['name'], i)
+                image = self.add_placement_text(image, player['placement'], i)
+
             return image
+
+    def add_player_text(self, image, player_name, player_number):
+            box_x, box_y = ORIGINS[player_number]
+            main_box_w, main_box_h = BOX_SIZE
+            txt_box_w, txt_box_h = TEXTBOX_SIZE
+
+            target_x = box_x
+            target_y = box_y + main_box_h + TEXTBOX_OFFSET
+
+            draw = ImageDraw.Draw(image)
+            font_size = 32 
+            font = ImageFont.truetype(FONT_PATH, font_size)
+            stroke_w = 3
+
+            while draw.textbbox((0, 0), player_name, font=font, stroke_width=stroke_w)[2] > txt_box_w:
+                font_size -= 1
+                font = ImageFont.truetype(FONT_PATH, font_size)
+
+            bbox = draw.textbbox((0, 0), player_name, font=font, stroke_width=stroke_w)
+            
+            text_w = bbox[2] - bbox[0]
+            text_h = bbox[3] - bbox[1]
+
+            final_x = target_x + (txt_box_w - text_w) // 2 - bbox[0]
+            final_y = target_y + (txt_box_h - text_h) // 2 - bbox[1]
+
+            draw.text(
+                (final_x, final_y), 
+                player_name, 
+                font=font, 
+                fill="white", 
+                stroke_width=stroke_w, 
+                stroke_fill="black"
+            )
+
+            return image
+
 
     def load_character(self, character_name):
         pose = "Victory.002"
@@ -98,8 +140,37 @@ class GraphicGenerator:
             print(f"Error loading character image for {character_name}: {e}")
             return None
 
+    def add_title(self, image, title):
+            X1, Y1, X2, Y2 = 300, 50, 1100, 200
+            box_w = X2 - X1
+            box_h = Y2 - Y1
+            
+            stroke_w = 3
+            font_size = 96
+            font = ImageFont.truetype(FONT_PATH, font_size)
+
+            draw = ImageDraw.Draw(image)
+
+            text_bbox = draw.textbbox((0, 0), title, font=font, stroke_width=stroke_w)
+            text_w = text_bbox[2] - text_bbox[0]
+            text_h = text_bbox[3] - text_bbox[1]
+
+            text_x = X1 + (box_w - text_w) // 2
+            text_y = Y1 + (box_h - text_h) // 2
+
+            draw.text(
+                (text_x, text_y), 
+                title, 
+                font=font, 
+                fill="white", 
+                stroke_width=stroke_w, 
+                stroke_fill="black"
+            )
+
+            return image
+
 if __name__ == "__main__":
     generator = GraphicGenerator()
-    sample_data = [{'name': 'Morfin', 'placement': 1, 'character': 'Horse'}]
-    sample_tournament_data = {'name': 'test tournament'}
+    sample_data = [{'name': 'Morfin', 'placement': 1, 'character': 'Horse'},{'name': 'Raito', 'placement': 2, 'character': 'Bunny'}]
+    sample_tournament_data = {'title': 'test tournament'}
     generator.generate_graphic(sample_data, sample_tournament_data)
